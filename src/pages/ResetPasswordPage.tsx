@@ -85,7 +85,7 @@ export function ResetPasswordPage() {
 
   return (
     <AuthLayout>
-      <AuthCard title="Set a new password." lede="Choose a new password for your PlayMate account.">
+      <AuthCard title="Set a new password." lede="Choose a new password for your Rally Pal account.">
         <AuthForm onSubmit={onSubmit}>
           {banner ? <Banner tone="error">{banner}</Banner> : null}
           <TextField

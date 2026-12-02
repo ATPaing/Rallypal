@@ -38,7 +38,7 @@ const mailer: Mailer = brevoConfigured
   ? new BrevoMailer(
       process.env.BREVO_API_KEY ?? "",
       process.env.BREVO_SENDER_EMAIL ?? "",
-      process.env.BREVO_SENDER_NAME || "PlayMate",
+      process.env.BREVO_SENDER_NAME || "Rally Pal",
     )
   : {
       async sendOtp() {
@@ -69,7 +69,7 @@ const app = createApp({
 });
 
 const server = app.listen(port, () => {
-  console.info(`PlayMate API listening on http://localhost:${port}`);
+  console.info(`Rally Pal API listening on http://localhost:${port}`);
 });
 
 async function shutdown() {

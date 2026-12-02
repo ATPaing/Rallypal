@@ -27,7 +27,7 @@ export function AppShell({ user }: { user: SessionUser }) {
       <header className={styles.header}>
         <div className={styles.brandGroup}>
           <Link className={styles.brand} to="/app">
-            PlayMate
+            Rally Pal
           </Link>
           <Link className={styles.clubLink} to="/app">
             Your Club

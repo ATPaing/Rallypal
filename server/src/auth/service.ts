@@ -25,7 +25,7 @@ import {
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const FORGOT_PASSWORD_MESSAGE =
-  "If there’s a PlayMate account with that email, we’ll send you a password reset link.";
+  "If there’s a Rally Pal account with that email, we’ll send you a password reset link.";
 const RESET_PASSWORD_MESSAGE = "Password updated. Sign in with your new password.";
 const RESET_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RESET_RATE_LIMIT_MAX = 3;

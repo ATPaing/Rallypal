@@ -109,7 +109,7 @@ export function CreateGameModal({
       >
         <div className={styles.modalHeader}>
           <div>
-            <p className={styles.eyebrow}>PlayMate / Host</p>
+            <p className={styles.eyebrow}>Rally Pal / Host</p>
             <h2 id="create-game-title" className={styles.modalTitle}>
               Create a game
             </h2>

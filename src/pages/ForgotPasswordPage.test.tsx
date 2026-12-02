@@ -13,7 +13,7 @@ import { ForgotPasswordPage } from "./ForgotPasswordPage";
 
 const forgotPasswordMock = vi.mocked(forgotPassword);
 const GENERIC_MESSAGE =
-  "If there’s a PlayMate account with that email, we’ll send you a password reset link.";
+  "If there’s a Rally Pal account with that email, we’ll send you a password reset link.";
 
 describe("ForgotPasswordPage", () => {
   beforeEach(() => {

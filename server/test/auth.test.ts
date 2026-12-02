@@ -238,7 +238,7 @@ test("registered email and username conflicts return 409", async () => {
 
 test("the Brevo client posts html and text content", async () => {
   const calls: { body: string }[] = [];
-  const mailer = new BrevoMailer("test-key", "hello@playmate.test", "PlayMate", async (_url, init) => {
+  const mailer = new BrevoMailer("test-key", "hello@Rally Pal.test", "Rally Pal", async (_url, init) => {
     calls.push({ body: String(init?.body) });
     return new Response("{}", { status: 201 });
   });
@@ -248,7 +248,7 @@ test("the Brevo client posts html and text content", async () => {
   assert.match(payload.htmlContent, /#d5d184/);
 });
 
-const FORGOT_MESSAGE = "If there’s a PlayMate account with that email, we’ll send you a password reset link.";
+const FORGOT_MESSAGE = "If there’s a Rally Pal account with that email, we’ll send you a password reset link.";
 
 async function registerVerifiedUser(api: Awaited<ReturnType<typeof start>>) {
   const signedUp = await post(api.base, "/auth/signUp", signupBody);
@@ -426,7 +426,7 @@ test("forgot password is rate limited per email", async () => {
 
 test("the Brevo client sends the reset link and the password-changed confirmation", async () => {
   const calls: { body: string }[] = [];
-  const mailer = new BrevoMailer("test-key", "hello@playmate.test", "PlayMate", async (_url, init) => {
+  const mailer = new BrevoMailer("test-key", "hello@Rally Pal.test", "Rally Pal", async (_url, init) => {
     calls.push({ body: String(init?.body) });
     return new Response("{}", { status: 201 });
   });
@@ -436,12 +436,12 @@ test("the Brevo client sends the reset link and the password-changed confirmatio
     textContent: string;
     htmlContent: string;
   };
-  assert.equal(resetPayload.subject, "Reset your PlayMate password");
+  assert.equal(resetPayload.subject, "Reset your Rally Pal password");
   assert.match(resetPayload.textContent, /reset-password\?token=abc123/);
   assert.match(resetPayload.htmlContent, /Reset password/);
 
   await mailer.sendPasswordChanged("kim@example.com");
   const changedPayload = JSON.parse(calls[1]?.body ?? "{}") as { subject: string; textContent: string };
-  assert.equal(changedPayload.subject, "Your PlayMate password was changed");
+  assert.equal(changedPayload.subject, "Your Rally Pal password was changed");
   assert.match(changedPayload.textContent, /password was changed/);
 });
