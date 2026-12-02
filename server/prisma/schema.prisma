@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum GameActivityType {
+  GAME_CREATED
+  GAME_UPDATED
+  PLAYER_JOINED
+}
+
+enum NotificationType {
+  GAME_INVITED
+  GAME_UPDATED
+  GAME_DELETED
+  FRIEND_REQUEST_RECEIVED
+  FRIEND_REQUEST_ACCEPTED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique @db.VarChar(50)
+  email        String   @unique @db.VarChar(254)
+  passwordHash String   @db.VarChar(255)
+  createdAt    DateTime @default(now())
+
+  sessions               Session[]
+  hostedGames            Game[]
+  gameParticipations     GameParticipant[]
+  gameInvitations        GameInvitation[]
+  sentFriendRequests     FriendRequest[]   @relation("FriendRequestSender")
+  receivedFriendRequests FriendRequest[]   @relation("FriendRequestRecipient")
+  friendshipsAsFirst     Friendship[]      @relation("FriendshipFirstUser")
+  friendshipsAsSecond    Friendship[]      @relation("FriendshipSecondUser")
+  notifications          Notification[]
+  gameActivities         GameActivity[]
+  passwordResetTokens    PasswordResetToken[]
+}
+
+model PendingSignup {
+  id             String    @id @default(cuid())
+  username       String    @db.VarChar(50)
+  email          String    @db.VarChar(254)
+  passwordHash   String    @db.VarChar(255)
+  otpDigest      String    @db.Char(64)
+  expiresAt      DateTime
+  failedAttempts Int       @default(0)
+  cooldownUntil  DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([expiresAt])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique @db.Char(64)
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique @db.Char(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Game {
+  id              String    @id @default(cuid())
+  hostId          String
+  gameTitle       String    @db.VarChar(150)
+  description     String    @db.Text
+  location        String    @db.VarChar(255)
+  startTime       DateTime
+  endTime         DateTime
+  feePence        Int
+  maxParticipants Int
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+  deletionReason  String?   @db.Text
+
+  host          User              @relation(fields: [hostId], references: [id])
+  participants  GameParticipant[]
+  invitations   GameInvitation[]
+  activities    GameActivity[]
+  notifications Notification[]
+
+  @@index([hostId])
+  @@index([startTime])
+  @@index([endTime])
+}
+
+model GameParticipant {
+  gameId   String
+  userId   String
+  joinedAt DateTime @default(now())
+
+  game Game @relation(fields: [gameId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  @@id([gameId, userId])
+  @@index([userId, gameId])
+}
+
+model GameInvitation {
+  id          String        @id @default(cuid())
+  gameId      String
+  inviteeId   String
+  status      RequestStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  respondedAt DateTime?
+
+  game          Game           @relation(fields: [gameId], references: [id])
+  invitee       User           @relation(fields: [inviteeId], references: [id])
+  notifications Notification[]
+
+  @@index([inviteeId, status, createdAt])
+  @@index([gameId, inviteeId, status])
+}
+
+model FriendRequest {
+  id          String        @id @default(cuid())
+  senderId    String
+  recipientId String
+  status      RequestStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  respondedAt DateTime?
+
+  sender        User           @relation("FriendRequestSender", fields: [senderId], references: [id])
+  recipient     User           @relation("FriendRequestRecipient", fields: [recipientId], references: [id])
+  notifications Notification[]
+
+  @@index([recipientId, status, createdAt])
+  @@index([senderId, recipientId, status])
+}
+
+model Friendship {
+  firstUserId  String
+  secondUserId String
+  createdAt    DateTime @default(now())
+
+  firstUser  User @relation("FriendshipFirstUser", fields: [firstUserId], references: [id])
+  secondUser User @relation("FriendshipSecondUser", fields: [secondUserId], references: [id])
+
+  @@id([firstUserId, secondUserId])
+  @@index([secondUserId, firstUserId])
+}
+
+model GameActivity {
+  id        String           @id @default(cuid())
+  gameId    String
+  actorId   String
+  type      GameActivityType
+  reason    String?          @db.Text
+  changes   Json?
+  createdAt DateTime         @default(now())
+
+  game  Game @relation(fields: [gameId], references: [id])
+  actor User @relation(fields: [actorId], references: [id])
+
+  @@index([gameId, createdAt])
+  @@index([actorId])
+}
+
+model Notification {
+  id               String           @id @default(cuid())
+  recipientId      String
+  type             NotificationType
+  gameId           String?
+  gameInvitationId String?
+  friendRequestId  String?
+  createdAt        DateTime         @default(now())
+  readAt           DateTime?
+
+  recipient      User            @relation(fields: [recipientId], references: [id])
+  game           Game?           @relation(fields: [gameId], references: [id])
+  gameInvitation GameInvitation? @relation(fields: [gameInvitationId], references: [id])
+  friendRequest  FriendRequest?  @relation(fields: [friendRequestId], references: [id])
+
+  @@index([recipientId, createdAt])
+  @@index([recipientId, readAt])
+}

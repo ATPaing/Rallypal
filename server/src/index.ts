@@ -1,0 +1,85 @@
+import { config as loadEnv } from "dotenv";
+import { fileURLToPath } from "node:url";
+import { createApp } from "./app.js";
+import { createAuthService } from "./auth/service.js";
+import { databaseNameFromEnv } from "./config.js";
+import { createPrismaClient } from "./db/client.js";
+import { PrismaAuthStore } from "./db/prisma-store.js";
+import { BrevoMailer, isPlaceholder, type Mailer } from "./email/mailer.js";
+
+loadEnv({ path: fileURLToPath(new URL("../.env", import.meta.url)) });
+
+const port = Number(process.env.PORT ?? 8080);
+const frontendOrigin = process.env.FRONTEND_ORIGIN ?? "";
+const missing = [
+  ["FRONTEND_ORIGIN", frontendOrigin],
+  ["DATABASE_URL", process.env.DATABASE_URL ?? ""],
+  ["OTP_HMAC_SECRET", process.env.OTP_HMAC_SECRET ?? ""],
+].filter(([, value]) => !value || value.includes("<") || value.includes(">"));
+
+if (missing.length > 0) {
+  console.error(`Missing settings: ${missing.map(([name]) => name).join(", ")}`);
+  process.exit(1);
+}
+
+try {
+  databaseNameFromEnv();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : "DATABASE_URL is invalid");
+  process.exit(1);
+}
+
+const brevoConfigured = !isPlaceholder(process.env.BREVO_API_KEY) && !isPlaceholder(process.env.BREVO_SENDER_EMAIL);
+if (!brevoConfigured) {
+  console.warn("Missing settings: BREVO_API_KEY, BREVO_SENDER_EMAIL");
+}
+
+const mailer: Mailer = brevoConfigured
+  ? new BrevoMailer(
+      process.env.BREVO_API_KEY ?? "",
+      process.env.BREVO_SENDER_EMAIL ?? "",
+      process.env.BREVO_SENDER_NAME || "PlayMate",
+    )
+  : {
+      async sendOtp() {
+        throw new Error("Brevo is not configured");
+      },
+      async sendPasswordReset() {
+        throw new Error("Brevo is not configured");
+      },
+      async sendPasswordChanged() {
+        throw new Error("Brevo is not configured");
+      },
+    };
+
+const frontend = new URL(frontendOrigin);
+const localFrontend = frontend.hostname === "localhost" || frontend.hostname === "127.0.0.1";
+const prisma = createPrismaClient();
+
+const app = createApp({
+  auth: createAuthService({
+    store: new PrismaAuthStore(prisma),
+    mailer,
+    otpSecret: process.env.OTP_HMAC_SECRET ?? "",
+    appBaseUrl: frontendOrigin,
+  }),
+  prisma,
+  frontendOrigin,
+  secureCookie: !localFrontend,
+});
+
+const server = app.listen(port, () => {
+  console.info(`PlayMate API listening on http://localhost:${port}`);
+});
+
+async function shutdown() {
+  server.close();
+  await prisma.$disconnect();
+}
+
+process.on("SIGINT", () => {
+  void shutdown();
+});
+process.on("SIGTERM", () => {
+  void shutdown();
+});

@@ -1,0 +1,13 @@
+.forgot {
+  align-self: flex-end;
+  margin: -8px 0 -6px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}

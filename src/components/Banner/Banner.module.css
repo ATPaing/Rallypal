@@ -1,0 +1,19 @@
+.banner {
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.banner a {
+  font-weight: 700;
+}
+
+.error {
+  background: var(--error-wash);
+  color: var(--error);
+}
+
+.success {
+  background: var(--success-wash);
+  color: var(--success);
+}

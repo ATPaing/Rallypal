@@ -1,0 +1,551 @@
+.page {
+  --tile: #f7f4ea;
+  --tile-art: #d7e0cf;
+  --ink-soft: rgb(23 53 44 / 0.72);
+  height: 100%;
+  max-height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px clamp(14px, 3vw, 28px) 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top left, rgb(213 209 132 / 0.16), transparent 34%),
+    var(--cream);
+  color: var(--green);
+  box-sizing: border-box;
+}
+
+.error {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  color: var(--error);
+  background: var(--error-wash);
+  max-width: 28rem;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 12px;
+  min-height: 0;
+  height: 100%;
+}
+
+.pair,
+.stack {
+  display: grid;
+  gap: 12px;
+  min-height: 0;
+}
+
+.pair {
+  grid-template-columns: 1fr 1fr;
+}
+
+.stack {
+  grid-template-rows: 1fr 1fr;
+}
+
+.nextGame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 192px;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgb(20 56 46 / 0.14);
+  border-radius: 18px;
+  background: #f7f4ea;
+  color: var(--green);
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgb(20 56 46 / 0.07);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.nextGame:hover,
+.nextGame:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgb(20 56 46 / 0.28);
+  box-shadow: 0 14px 28px rgb(20 56 46 / 0.12);
+  outline: none;
+}
+
+.nextGameMain {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 20px;
+  background: linear-gradient(145deg, #f8f5ec 0%, #f3edda 58%, #eee5cf 100%);
+}
+
+.nextGameTop {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.nextGameLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.nextGameStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.nextGameDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7da05c;
+}
+
+.nextGameTitle {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+
+.nextGameDescription {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.nextGameDetails {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #eee7d3;
+  color: var(--green);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.nextGameLocation {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.locationPin {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50% 50% 50% 0;
+  background: #b8543f;
+  transform: rotate(-45deg);
+}
+
+.nextGamePeople {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.hostBadge {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #f4f0e6;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hostLabel {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.hostLabel strong {
+  color: var(--green);
+}
+
+.avatarStack {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.avatarChip,
+.avatarOverflow {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: -7px;
+  border: 2px solid #f7f3e8;
+  border-radius: 50%;
+  background: #d8dfc9;
+  color: var(--green);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.avatarChip:first-child {
+  margin-left: 0;
+}
+
+.avatarChip:nth-child(2n) {
+  background: #e7dfc8;
+}
+
+.avatarChip:nth-child(3n) {
+  background: #cfdcc0;
+}
+
+.avatarOverflow {
+  background: var(--green);
+  color: #f4f0e6;
+}
+
+.nextGameSide {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 14px;
+  padding: 16px;
+  background-color: var(--green);
+  background-image:
+    linear-gradient(180deg, rgb(20 56 46 / 0.05), rgb(20 56 46 / 0.22)),
+    url("/images/club-map/upcoming_gamecard_rightside_bg.svg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: #f4f0e6;
+}
+
+.nextGameDateRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nextGameDate {
+  display: grid;
+  gap: 1px;
+  text-transform: uppercase;
+}
+
+.nextGameDate span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #d5d184;
+}
+
+.nextGameDate strong {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: 2rem;
+  line-height: 0.95;
+}
+
+.feeChip {
+  padding: 4px 9px;
+  border: 1px solid rgb(244 240 230 / 0.35);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nextGamePlayers {
+  align-self: end;
+  display: grid;
+  gap: 7px;
+}
+
+.nextGamePlayersRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+.nextGamePlayersRow span {
+  color: rgb(244 240 230 / 0.66);
+  white-space: nowrap;
+}
+
+.progress {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(244 240 230 / 0.2);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #d5d184;
+}
+
+.openGame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #d5d184;
+  color: var(--green);
+  font-weight: 700;
+}
+
+.nextGameEmpty {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: center;
+  gap: 8px;
+  padding: 20px 22px;
+  background:
+    radial-gradient(circle at top left, rgb(213 209 132 / 0.18), transparent 38%),
+    linear-gradient(145deg, rgb(20 56 46 / 0.96), rgb(20 56 46 / 0.84)),
+    var(--green);
+  color: #f4f0e6;
+}
+
+.nextGameEmpty .nextGameLabel {
+  color: rgb(244 240 230 / 0.7);
+}
+
+.nextGameEmptyTitle {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: clamp(1.5rem, 3vh, 2.1rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.nextGameEmptyMeta {
+  color: rgb(244 240 230 / 0.78);
+  font-size: 0.92rem;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgb(20 56 46 / 0.1);
+  border-radius: 16px;
+  background: var(--tile);
+  color: inherit;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgb(20 56 46 / 0.22);
+  box-shadow: 0 12px 24px rgb(20 56 46 / 0.1);
+  outline: none;
+}
+
+.tileArt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 10px 14px 0;
+  background:
+    radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.55), transparent 45%),
+    var(--tile-art);
+}
+
+.tileArt img {
+  display: block;
+  width: min(62%, 160px);
+  height: auto;
+  max-height: 135px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgb(20 56 46 / 0.12));
+}
+
+.courts .tileArt img {
+  width: min(86%, 280px);
+  max-height: 190px;
+}
+
+.clubhouse .tileArt img {
+  width: min(52%, 190px);
+  max-height: 130px;
+}
+
+.booking .tileArt img {
+  width: min(46%, 170px);
+  max-height: 120px;
+}
+
+.notice .tileArt img,
+.mail .tileArt img {
+  width: min(50%, 90px);
+  max-height: 88px;
+}
+
+.tileCopy {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  background: #fffdf8;
+  border-top: 1px solid rgb(20 56 46 / 0.08);
+}
+
+.tileTitle {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: clamp(1.05rem, 2vh, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tileMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+  color: var(--ink-soft);
+  font-size: clamp(0.78rem, 1.4vh, 0.9rem);
+}
+
+.badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #f4f0e6;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mobileList {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .board {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 0.3fr) minmax(0, 0.35fr) minmax(0, 1fr);
+  }
+
+  .nextGame {
+    grid-column: 1 / -1;
+  }
+
+  .pair {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    height: auto;
+    max-height: none;
+    overflow: auto;
+    padding: 16px 14px 24px;
+    grid-template-rows: auto auto;
+  }
+
+  .board {
+    display: none;
+  }
+
+  .mobileList {
+    display: grid;
+    gap: 12px;
+  }
+
+  .mobileCard {
+    min-height: 0;
+    grid-template-rows: 150px auto;
+  }
+
+  .mobileCard .tileArt img {
+    width: min(70%, 180px);
+    max-height: 110px;
+  }
+
+  .nextGame {
+    grid-template-columns: minmax(0, 1fr) 148px;
+  }
+
+  .nextGameMain {
+    padding: 14px;
+  }
+
+  .nextGameSide {
+    padding: 12px;
+  }
+
+  .nextGamePlayersRow {
+    display: grid;
+    gap: 2px;
+  }
+}
+
+@media (max-width: 560px) {
+  .nextGame {
+    grid-template-columns: 1fr;
+  }
+
+  .nextGameSide {
+    min-height: 148px;
+  }
+
+  .avatarStack {
+    display: none;
+  }
+}

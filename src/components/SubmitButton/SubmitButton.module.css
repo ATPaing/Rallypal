@@ -1,0 +1,20 @@
+.button {
+  height: 48px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--button);
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.72;
+}

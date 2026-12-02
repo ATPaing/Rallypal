@@ -1,0 +1,152 @@
+.stage {
+  width: 100%;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 520px);
+  background: var(--green);
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  height: 100%;
+  padding: clamp(20px, 4vh, 48px) clamp(12px, 1.5vw, 24px) clamp(20px, 4vh, 48px) clamp(24px, 4vw, 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  color: #f4f0e6;
+  background:
+    linear-gradient(90deg, rgb(16 42 34 / 0.18), rgb(16 42 34 / 0.45)),
+    url("/images/court-scalable.png") left center / cover no-repeat;
+}
+
+.wordmark {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-style: italic;
+  font-weight: 680;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+}
+
+.kicker,
+.mobileLine {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.kicker {
+  margin: 18px 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.hero h1 {
+  margin: 0;
+  max-width: 11ch;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-size: clamp(3.4rem, 9vw, 13rem);
+  line-height: 0.84;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  animation: heroSlide 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lede {
+  margin: clamp(12px, 2vh, 24px) 0 0;
+  max-width: 34ch;
+  font-size: clamp(0.92rem, 1.6vh, 1.05rem);
+  line-height: 1.4;
+  animation: heroSlide 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+@keyframes heroSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.heroFoot p {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rule {
+  display: block;
+  width: 52px;
+  height: 3px;
+  margin-bottom: 16px;
+  background: #d5d184;
+}
+
+.mobileLine {
+  display: none;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.dock {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  height: 100%;
+  padding: clamp(12px, 2.4vh, 28px) clamp(16px, 2vw, 32px);
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero h1,
+  .lede {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .hero {
+    height: auto;
+    min-height: 0;
+    padding: 18px 20px 28px;
+    justify-content: space-between;
+    background:
+      linear-gradient(180deg, rgb(16 42 34 / 0.12), rgb(16 42 34 / 0.38)),
+      url("/images/mobile-header.png") center / cover no-repeat;
+  }
+
+  .kicker,
+  .heroCopy,
+  .heroFoot {
+    display: none;
+  }
+
+  .mobileLine {
+    display: block;
+  }
+
+  .dock {
+    height: auto;
+    margin-top: -18px;
+    padding: 0 16px 12px;
+  }
+}

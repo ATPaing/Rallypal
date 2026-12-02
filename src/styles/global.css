@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+  --green: #14382e;
+  --green-deep: #0f2c24;
+  --cream: #f3efe4;
+  --cream-deep: #e7e1d2;
+  --ink: #17352c;
+  --muted: #5d6e65;
+  --line: #ddd6c6;
+  --button: #d5d184;
+  --button-hover: #c8c46f;
+  --error: #9c3d34;
+  --error-wash: #f6e3dc;
+  --success-wash: #e4efe4;
+  --success: #1d4a38;
+  --paper: #ffffff;
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  background: var(--green-deep);
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--green-deep);
+}
+
+button,
+input,
+a {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}

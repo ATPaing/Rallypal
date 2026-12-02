@@ -1,0 +1,22 @@
+.line {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.line a,
+.action {
+  font-weight: 700;
+}
+
+.action {
+  align-self: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
