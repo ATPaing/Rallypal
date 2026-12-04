@@ -6,6 +6,7 @@ import { databaseNameFromEnv } from "./config.js";
 import { createPrismaClient } from "./db/client.js";
 import { PrismaAuthStore } from "./db/prisma-store.js";
 import { BrevoMailer, isPlaceholder, type Mailer } from "./email/mailer.js";
+import { logUnexpectedError } from "./log.js";
 
 loadEnv({ path: fileURLToPath(new URL("../.env", import.meta.url)) });
 
@@ -82,4 +83,14 @@ process.on("SIGINT", () => {
 });
 process.on("SIGTERM", () => {
   void shutdown();
+});
+process.on("unhandledRejection", (error) => {
+  logUnexpectedError({ operation: "unhandledRejection", error });
+});
+process.on("uncaughtException", (error) => {
+  try {
+    logUnexpectedError({ operation: "uncaughtException", error });
+  } finally {
+    process.exit(1);
+  }
 });

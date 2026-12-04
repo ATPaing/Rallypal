@@ -1,10 +1,12 @@
+import { randomUUID } from "node:crypto";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import express, { type ErrorRequestHandler } from "express";
+import express, { type ErrorRequestHandler, type Request } from "express";
 import type { AuthService } from "./auth/service.js";
 import type { AuthStore } from "./db/types.js";
 import { HttpError } from "./errors.js";
 import { createGameService } from "./games/service.js";
+import { logUnexpectedError } from "./log.js";
 import { createSocialService } from "./social/service.js";
 import { mountRoutes } from "./routes.js";
 import type { PrismaClient } from "../generated/prisma/client.js";
@@ -25,11 +27,17 @@ export function createApp(deps: {
       origin: deps.frontendOrigin,
       credentials: true,
       methods: ["GET", "POST", "PATCH", "DELETE"],
-      allowedHeaders: ["Content-Type", "Accept"],
+      allowedHeaders: ["Content-Type", "Accept", "x-request-id"],
     }),
   );
   app.use(express.json({ limit: "40kb" }));
   app.use(cookieParser());
+  app.use((req, res, next) => {
+    const requestId = incomingRequestId(req.get("x-request-id")) ?? randomUUID();
+    res.locals.requestId = requestId;
+    res.setHeader("x-request-id", requestId);
+    next();
+  });
 
   app.get("/health", (_req, res) => {
     res.json({ ok: true });
@@ -51,12 +59,24 @@ export function createApp(deps: {
     });
   }
 
-  const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
+  const handleError: ErrorRequestHandler = (error, req, res, _next) => {
+    const route = routePattern(req);
+    logUnexpectedError({
+      operation: `${req.method} ${route}`,
+      method: req.method,
+      route,
+      status: error instanceof HttpError ? error.status : 500,
+      requestId: typeof res.locals.requestId === "string" ? res.locals.requestId : undefined,
+      error,
+    });
+    if (res.headersSent) {
+      res.end();
+      return;
+    }
     if (error instanceof HttpError) {
       res.status(error.status).json({ code: error.code, message: error.message, ...error.details });
       return;
     }
-    console.error(error);
     res.status(500).json({
       code: "INTERNAL_SERVER_ERROR",
       message: "Something went wrong. Please try again",
@@ -64,6 +84,17 @@ export function createApp(deps: {
   };
   app.use(handleError);
   return app;
+}
+
+function incomingRequestId(header: string | undefined) {
+  const value = header?.trim() ?? "";
+  return /^[\w.-]{8,128}$/.test(value) ? value : undefined;
+}
+
+function routePattern(req: Request) {
+  const pattern = req.route?.path;
+  if (typeof pattern === "string") return `${req.baseUrl}${pattern}`;
+  return req.path || "unknown";
 }
 
 function createMemoryGameStub() {

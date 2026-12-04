@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
-    "test": "tsx --test test/auth.test.ts test/game.lib.test.ts test/game.service.test.ts test/auth.mysql.test.ts"
+    "test": "tsx --test test/auth.test.ts test/game.lib.test.ts test/game.service.test.ts test/auth.mysql.test.ts test/logger.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",
