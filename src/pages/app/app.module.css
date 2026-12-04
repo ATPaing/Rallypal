@@ -962,6 +962,12 @@
   color: var(--muted);
 }
 
+.activitySort {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .activityList {
   display: grid;
   max-height: min(52vh, 480px);

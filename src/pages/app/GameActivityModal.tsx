@@ -45,6 +45,8 @@ function activityTitle(type: string) {
   }
 }
 
+type SortOrder = "oldest" | "newest";
+
 const CHANGE_LABELS: Record<string, string> = {
   gameTitle: "the title",
   description: "the description",
@@ -106,6 +108,11 @@ export function GameActivityModal({
   const [logs, setLogs] = useState<GameLog[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("oldest");
+  const sortedLogs = [...logs].sort((a, b) => {
+    const diff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    return sortOrder === "oldest" ? diff : -diff;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -114,9 +121,7 @@ export function GameActivityModal({
     setError(null);
     listGameLogs(game.id)
       .then((data) => {
-        if (active) {
-          setLogs([...data].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()));
-        }
+        if (active) setLogs(data);
       })
       .catch((err) => {
         if (active) setError(err instanceof AuthApiError ? err.message : "Could not load activity.");
@@ -163,10 +168,38 @@ export function GameActivityModal({
         </div>
 
         <div className={styles.activityMeta}>
-          <span>Oldest first</span>
-          <span>
-            {logs.length} {logs.length === 1 ? "event" : "events"}
-          </span>
+          <span>{sortOrder === "oldest" ? "Oldest first" : "Newest first"}</span>
+          <div className={styles.activitySort}>
+            <div className={styles.mailboxFilter} role="group" aria-label="Sort activity">
+              <button
+                className={
+                  sortOrder === "oldest"
+                    ? `${styles.mailboxFilterButton} ${styles.mailboxFilterButtonActive}`
+                    : styles.mailboxFilterButton
+                }
+                type="button"
+                aria-pressed={sortOrder === "oldest"}
+                onClick={() => setSortOrder("oldest")}
+              >
+                Oldest
+              </button>
+              <button
+                className={
+                  sortOrder === "newest"
+                    ? `${styles.mailboxFilterButton} ${styles.mailboxFilterButtonActive}`
+                    : styles.mailboxFilterButton
+                }
+                type="button"
+                aria-pressed={sortOrder === "newest"}
+                onClick={() => setSortOrder("newest")}
+              >
+                Newest
+              </button>
+            </div>
+            <span>
+              {logs.length} {logs.length === 1 ? "event" : "events"}
+            </span>
+          </div>
         </div>
 
         {error ? <p className={styles.error}>{error}</p> : null}
@@ -175,7 +208,7 @@ export function GameActivityModal({
 
         {logs.length > 0 ? (
           <div className={styles.activityList}>
-            {logs.map((log) => (
+            {sortedLogs.map((log) => (
               <article key={log.id} className={styles.activityItem}>
                 <div className={styles.activityItemHead}>
                   <span>{formatLogDate(log.createdAt)}</span>

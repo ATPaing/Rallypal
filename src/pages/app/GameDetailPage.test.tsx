@@ -151,7 +151,17 @@ describe("GameDetailPage (Figma redesign)", () => {
     expect(within(dialog).getByText(/2 events/i)).toBeInTheDocument();
     const created = within(dialog).getByText("Game created");
     const joined = within(dialog).getByText("Player joined");
+    expect(within(dialog).getByText("Oldest first")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Oldest" })).toHaveAttribute("aria-pressed", "true");
     expect(created.compareDocumentPosition(joined) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    await user.click(within(dialog).getByRole("button", { name: "Newest" }));
+    expect(within(dialog).getByText("Newest first")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Newest" })).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(dialog).getByText("Player joined").compareDocumentPosition(within(dialog).getByText("Game created")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("edit modal allows all fields except fees, delete is separate", async () => {
