@@ -5,6 +5,9 @@ import express, { type ErrorRequestHandler, type Request } from "express";
 import type { AuthService } from "./auth/service.js";
 import type { AuthStore } from "./db/types.js";
 import { HttpError } from "./errors.js";
+import { createChatService } from "./chat/service.js";
+import type { ChatRealtime } from "./chat/realtime.js";
+import { noopRealtime } from "./chat/realtime.js";
 import { createGameService } from "./games/service.js";
 import { logUnexpectedError } from "./log.js";
 import { createSocialService } from "./social/service.js";
@@ -19,6 +22,7 @@ export function createApp(deps: {
   secureCookie: boolean;
   prisma?: PrismaClient;
   store?: AuthStore;
+  chatRealtime?: ChatRealtime;
 }) {
   const app = express();
   app.disable("x-powered-by");
@@ -48,6 +52,7 @@ export function createApp(deps: {
       auth: deps.auth,
       games: createGameService(deps.prisma),
       social: createSocialService(deps.prisma),
+      chat: createChatService(deps.prisma, deps.chatRealtime ?? noopRealtime),
       secureCookie: deps.secureCookie,
     });
   } else {
@@ -55,6 +60,7 @@ export function createApp(deps: {
       auth: deps.auth,
       games: createMemoryGameStub(),
       social: createMemorySocialStub(),
+      chat: createMemoryChatStub(),
       secureCookie: deps.secureCookie,
     });
   }
@@ -128,4 +134,23 @@ function createMemorySocialStub() {
     markNotificationRead: unavailable,
     markAllNotificationsRead: unavailable,
   } as ReturnType<typeof createSocialService>;
+}
+
+function createMemoryChatStub() {
+  const unavailable = async () => {
+    throw new HttpError(501, "NOT_IMPLEMENTED", "Chat APIs require Prisma.");
+  };
+  return {
+    inbox: unavailable,
+    unreadCount: unavailable,
+    threadWith: unavailable,
+    listMessages: unavailable,
+    changes: unavailable,
+    sendToUser: unavailable,
+    sendToConversation: unavailable,
+    markReceived: unavailable,
+    markRead: unavailable,
+    editMessage: unavailable,
+    deleteMessage: unavailable,
+  } as ReturnType<typeof createChatService>;
 }

@@ -418,7 +418,8 @@
   max-height: 130px;
 }
 
-.booking .tileArt img {
+.booking .tileArt img,
+.chat .tileArt img {
   width: min(46%, 170px);
   max-height: 120px;
 }

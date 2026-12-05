@@ -6,6 +6,7 @@ import { GameActivityPage } from "./pages/app/GameActivityPage";
 import { GameDetailPage } from "./pages/app/GameDetailPage";
 import { GamesPage } from "./pages/app/GamesPage";
 import { InvitationsPage } from "./pages/app/InvitationsPage";
+import { MessagesPage } from "./pages/app/MessagesPage";
 import { NotificationsPage } from "./pages/app/NotificationsPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
@@ -29,6 +30,8 @@ export function App() {
           <Route path="games/:gameId" element={<GameDetailPage />} />
           <Route path="games/:gameId/activity" element={<GameActivityPage />} />
           <Route path="friends" element={<FriendsPage />} />
+          <Route path="messages" element={<MessagesPage />} />
+          <Route path="messages/with/:userId" element={<MessagesPage />} />
           <Route path="invitations" element={<InvitationsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
         </Route>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { AuthApiError } from "../../api/auth";
+import { fetchUnreadCount } from "../../api/chat";
 import {
   listFriendRequests,
   listGameInvitations,
@@ -12,7 +13,7 @@ import type { AppOutletContext } from "../../components/AppShell/AppShell";
 import { CreateGameModal } from "./CreateGameModal";
 import styles from "./ClubMapPage.module.css";
 
-type PlaceId = "courts" | "clubhouse" | "noticeboard" | "mailbox" | "booking";
+type PlaceId = "courts" | "clubhouse" | "noticeboard" | "mailbox" | "booking" | "chat";
 
 type Place = {
   id: PlaceId;
@@ -21,7 +22,7 @@ type Place = {
   image: string;
   alt: string;
   to?: string;
-  countKey?: "friends" | "invites" | "notes";
+  countKey?: "friends" | "invites" | "notes" | "chat";
   waitingLabel: (count: number) => string;
 };
 
@@ -75,6 +76,17 @@ const PLACES: Place[] = [
     image: "/images/club-map/booking_desk.svg",
     alt: "Booking desk kiosk",
     waitingLabel: () => "Host · Create a game",
+  },
+  {
+    id: "chat",
+    title: "Chat desk",
+    subtitle: "Messages · Talk to your crew",
+    image: "/images/club-map/chat_desk.svg",
+    alt: "Chat desk with message bubbles",
+    to: "/app/messages",
+    countKey: "chat",
+    waitingLabel: (count) =>
+      count > 0 ? `${count} unread message${count === 1 ? "" : "s"}` : "Messages · Talk to your crew",
   },
 ];
 
@@ -184,7 +196,7 @@ export function ClubMapPage() {
   const navigate = useNavigate();
   useOutletContext<AppOutletContext>();
   const [createOpen, setCreateOpen] = useState(false);
-  const [counts, setCounts] = useState({ friends: 0, invites: 0, notes: 0 });
+  const [counts, setCounts] = useState({ friends: 0, invites: 0, notes: 0, chat: 0 });
   const [upcoming, setUpcoming] = useState<GameSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -195,13 +207,15 @@ export function ClubMapPage() {
       listGameInvitations(),
       listNotifications(),
       listGames("upcoming"),
+      fetchUnreadCount().catch(() => ({ total: 0 })),
     ])
-      .then(([requests, invites, notes, games]) => {
+      .then(([requests, invites, notes, games, unread]) => {
         if (!active) return;
         setCounts({
           friends: requests.length,
           invites: invites.length,
           notes: notes.filter((item) => item.readAt == null).length,
+          chat: unread.total,
         });
         setUpcoming(games.find((game) => !game.deleted) ?? null);
       })
@@ -266,6 +280,7 @@ export function ClubMapPage() {
   const noticeboard = PLACES.find((p) => p.id === "noticeboard")!;
   const mailbox = PLACES.find((p) => p.id === "mailbox")!;
   const booking = PLACES.find((p) => p.id === "booking")!;
+  const chat = PLACES.find((p) => p.id === "chat")!;
 
   return (
     <div className={styles.page} data-club-map>
@@ -282,7 +297,10 @@ export function ClubMapPage() {
         <Tile place={courts} className={styles.courts} />
         <div className={styles.stack}>
           <Tile place={clubhouse} className={styles.clubhouse} />
-          <Tile place={booking} className={styles.booking} />
+          <div className={styles.pair}>
+            <Tile place={booking} className={styles.booking} />
+            <Tile place={chat} className={styles.chat} />
+          </div>
         </div>
       </div>
 

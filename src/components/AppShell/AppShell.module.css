@@ -48,6 +48,23 @@
   color: #e4e08f;
 }
 
+.navBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--green);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
 .actions {
   display: flex;
   align-items: center;
@@ -96,6 +113,11 @@
   padding: 28px clamp(18px, 4vw, 48px) 48px;
 }
 
+.main:has([data-messages-page]) {
+  overflow: hidden;
+  padding: 16px clamp(14px, 3vw, 28px) 16px;
+}
+
 @media (max-width: 700px) {
   .header {
     padding: 12px 16px;
@@ -112,5 +134,10 @@
 
   .main:not(:has([data-club-map])) {
     padding: 18px 16px 32px;
+  }
+
+  .main:has([data-messages-page]) {
+    overflow: hidden;
+    padding: 10px 12px 12px;
   }
 }

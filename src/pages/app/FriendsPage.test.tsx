@@ -42,6 +42,7 @@ describe("FriendsPage", () => {
 
     expect(await screen.findByText("minalobs")).toBeInTheDocument();
     expect(screen.getByText("Your friends · 1")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Message" })).toHaveAttribute("href", "/app/messages/with/friend-1");
     expect(screen.queryByText("Email")).not.toBeInTheDocument();
     expect(screen.queryByText(/@example\.com/)).not.toBeInTheDocument();
 

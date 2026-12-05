@@ -12,12 +12,19 @@ vi.mock("../../api/clubhouse", () => ({
   createGame: vi.fn(),
 }));
 
+vi.mock("../../api/chat", () => ({
+  fetchUnreadCount: vi.fn(),
+}));
+
+import { fetchUnreadCount } from "../../api/chat";
 import {
   listFriendRequests,
   listGameInvitations,
   listGames,
   listNotifications,
 } from "../../api/clubhouse";
+
+const fetchUnreadCountMock = vi.mocked(fetchUnreadCount);
 
 const listFriendRequestsMock = vi.mocked(listFriendRequests);
 const listGameInvitationsMock = vi.mocked(listGameInvitations);
@@ -51,15 +58,17 @@ describe("ClubMapPage", () => {
     listGameInvitationsMock.mockResolvedValue([]);
     listNotificationsMock.mockResolvedValue([]);
     listGamesMock.mockResolvedValue([]);
+    fetchUnreadCountMock.mockReset();
+    fetchUnreadCountMock.mockResolvedValue({ total: 0 });
   });
 
-  it("shows club places and opens create-game from booking desk", async () => {
+  it("shows club places, chat beside booking, and opens create-game from booking desk", async () => {
     const user = userEvent.setup();
     renderPage();
 
     await waitFor(() => expect(listGamesMock).toHaveBeenCalledWith("upcoming"));
-    expect(screen.getByRole("heading", { name: /Step into your club/i })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Badminton courts/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: /Chat desk/i })[0]).toHaveAttribute("href", "/app/messages");
 
     await user.click(screen.getAllByRole("button", { name: /Booking desk/i })[0]);
     expect(screen.getByRole("dialog", { name: /Create a game/i })).toBeInTheDocument();

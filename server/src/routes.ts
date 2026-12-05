@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import type { AuthService } from "./auth/service.js";
+import type { createChatService } from "./chat/service.js";
 import { SESSION_COOKIE } from "./constants.js";
 import type { createGameService } from "./games/service.js";
 import { requireAuth, readSessionCookie, type AuthedRequest } from "./middleware/auth.js";
@@ -11,6 +12,7 @@ export function mountRoutes(
     auth: AuthService;
     games: ReturnType<typeof createGameService>;
     social: ReturnType<typeof createSocialService>;
+    chat: ReturnType<typeof createChatService>;
     secureCookie: boolean;
   },
 ) {
@@ -235,6 +237,117 @@ export function mountRoutes(
   app.post("/notifications/read-all", authed, async (req, res, next) => {
     try {
       res.status(200).json(await deps.social.markAllNotificationsRead((req as AuthedRequest).user));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/chat/inbox", authed, async (req, res, next) => {
+    try {
+      res.status(200).json(await deps.chat.inbox((req as AuthedRequest).user));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/chat/unread-count", authed, async (req, res, next) => {
+    try {
+      res.status(200).json(await deps.chat.unreadCount((req as AuthedRequest).user));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/chat/with/:userId", authed, async (req, res, next) => {
+    try {
+      res.status(200).json(await deps.chat.threadWith((req as AuthedRequest).user, req.params.userId));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/chat/conversations/:conversationId/messages", authed, async (req, res, next) => {
+    try {
+      res
+        .status(200)
+        .json(
+          await deps.chat.listMessages(
+            (req as AuthedRequest).user,
+            req.params.conversationId,
+            req.query.before,
+            req.query.limit,
+          ),
+        );
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/chat/conversations/:conversationId/changes", authed, async (req, res, next) => {
+    try {
+      res
+        .status(200)
+        .json(await deps.chat.changes((req as AuthedRequest).user, req.params.conversationId, req.query.since));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/chat/with/:userId/messages", authed, async (req, res, next) => {
+    try {
+      res.status(200).json(await deps.chat.sendToUser((req as AuthedRequest).user, req.params.userId, req.body));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/chat/conversations/:conversationId/messages", authed, async (req, res, next) => {
+    try {
+      res
+        .status(200)
+        .json(await deps.chat.sendToConversation((req as AuthedRequest).user, req.params.conversationId, req.body));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/chat/conversations/:conversationId/received", authed, async (req, res, next) => {
+    try {
+      res.status(200).json(await deps.chat.markReceived((req as AuthedRequest).user, req.params.conversationId, req.body));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/chat/conversations/:conversationId/read", authed, async (req, res, next) => {
+    try {
+      res.status(200).json(await deps.chat.markRead((req as AuthedRequest).user, req.params.conversationId, req.body));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.patch("/chat/messages/:messageId", authed, async (req, res, next) => {
+    try {
+      res.status(200).json(await deps.chat.editMessage((req as AuthedRequest).user, req.params.messageId, req.body));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.delete("/chat/messages/:messageId", authed, async (req, res, next) => {
+    try {
+      res.status(200).json(await deps.chat.deleteMessage((req as AuthedRequest).user, req.params.messageId));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.delete("/chat/conversations/:conversationId", authed, async (req, res, next) => {
+    try {
+      res
+        .status(200)
+        .json(await deps.chat.deleteConversation((req as AuthedRequest).user, req.params.conversationId));
     } catch (error) {
       next(error);
     }

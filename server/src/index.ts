@@ -1,7 +1,11 @@
 import { config as loadEnv } from "dotenv";
+import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
 import { createAuthService } from "./auth/service.js";
+import { createChatService } from "./chat/service.js";
+import { attachChatSocket, type ChatSocketHub } from "./chat/socket.js";
+import type { ChatRealtime } from "./chat/realtime.js";
 import { databaseNameFromEnv } from "./config.js";
 import { createPrismaClient } from "./db/client.js";
 import { PrismaAuthStore } from "./db/prisma-store.js";
@@ -56,24 +60,58 @@ const mailer: Mailer = brevoConfigured
 const frontend = new URL(frontendOrigin);
 const localFrontend = frontend.hostname === "localhost" || frontend.hostname === "127.0.0.1";
 const prisma = createPrismaClient();
+const auth = createAuthService({
+  store: new PrismaAuthStore(prisma),
+  mailer,
+  otpSecret: process.env.OTP_HMAC_SECRET ?? "",
+  appBaseUrl: frontendOrigin,
+});
+
+let hub: ChatSocketHub | undefined;
+
+const realtimeProxy: ChatRealtime = {
+  messageNew(participantIds, message) {
+    hub?.realtime.messageNew(participantIds, message);
+  },
+  messageEdited(participantIds, message) {
+    hub?.realtime.messageEdited(participantIds, message);
+  },
+  messageDeleted(participantIds, message) {
+    hub?.realtime.messageDeleted(participantIds, message);
+  },
+  conversationCleared(userId, payload) {
+    hub?.realtime.conversationCleared(userId, payload);
+  },
+  receiptUpdated(participantIds, receipt) {
+    hub?.realtime.receiptUpdated(participantIds, receipt);
+  },
+};
+
+const chat = createChatService(prisma, realtimeProxy);
 
 const app = createApp({
-  auth: createAuthService({
-    store: new PrismaAuthStore(prisma),
-    mailer,
-    otpSecret: process.env.OTP_HMAC_SECRET ?? "",
-    appBaseUrl: frontendOrigin,
-  }),
+  auth,
   prisma,
   frontendOrigin,
   secureCookie: !localFrontend,
+  chatRealtime: realtimeProxy,
 });
 
-const server = app.listen(port, () => {
+const httpServer = createServer(app);
+hub = attachChatSocket({
+  httpServer,
+  frontendOrigin,
+  auth,
+  prisma,
+  chat,
+});
+
+const server = httpServer.listen(port, () => {
   console.info(`Rally Pal API listening on http://localhost:${port}`);
 });
 
 async function shutdown() {
+  hub?.io.close();
   server.close();
   await prisma.$disconnect();
 }

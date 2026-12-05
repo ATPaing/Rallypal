@@ -213,6 +213,9 @@ export function FriendsPage() {
                   {friend.username.slice(0, 1).toUpperCase()}
                 </div>
                 <strong className={styles.friendRowName}>{friend.username}</strong>
+                <Link className={styles.ghost} to={`/app/messages/with/${friend.id}`}>
+                  Message
+                </Link>
               </div>
             ))}
           </div>
